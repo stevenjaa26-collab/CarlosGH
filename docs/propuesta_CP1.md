@@ -66,8 +66,8 @@ El artículo base usa YOLOv8, así que la correspondencia metodológica es direc
 
 | Entrega | Fecha | Responsable |
 |---|---|---|
-| CP1 | 04/12 | _por completar_ |
-| CP2 | 11/12 | _por completar_ |
+| CP1 | 04/12 | Carlos Alfonso Arroyo Zuniga |
+| CP2 | 11/12 | Carlos Alfonso Arroyo Zuniga |
 | Presentación del artículo | 20/12 | todos |
 | CP3 | 25/12 | _por completar_ |
 | CP4 | 01/01 | _por completar_ |

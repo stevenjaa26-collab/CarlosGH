@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Grupo** | gXX *(por completar)* |
-| **Integrantes** | Carlos *(apellidos y `@usuario` por completar)* · *(por completar)* |
+| **Integrantes** | Carlos Alfonso Arroyo Zuniga (`@caaz27-code`) |
 | **Docente** | Dr. Marcondes Ricarte · Especialización en Ciencia de Datos · UPeU · 2026–2027 |
 | **Cliente** | Unidad de gestión ambiental de un desembarcadero pesquero (escenario de diseño ficticio, salvo que se consiga un usuario real) |
 | **Modalidad** | Multimodal: visión computacional (YOLOv8n ajustado) + LLM con RAG normativo y agente |
@@ -180,8 +180,8 @@ Sin pesos ajustados, la app usa la línea base `yolov8n.pt` (Ultralytics la desc
 
 | Entrega | PR | Tag | Fecha |
 |---|---|---|---|
-| CP1 | `#<n>` | `cp1` | 04/12/2026 |
-| CP2 | `#<n>` | `cp2` | 11/12/2026 |
+| CP1 | `#<n>` | `cp1` | PR 04/12/2026 · presentación 06/12/2026 |
+| CP2 | `#<n>` | `cp2` | PR 11/12/2026 · presentación 13/12/2026 |
 | CP3 | `#<n>` | `cp3` | 25/12/2026 *(entrega anticipada opcional)* |
 | CP4 | `#<n>` | `cp4` | 01/01/2027 *(entrega anticipada opcional)* |
 | Final | `#<n>` | `final` | 09/01/2027 |
