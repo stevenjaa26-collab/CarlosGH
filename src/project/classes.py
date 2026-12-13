@@ -49,6 +49,52 @@ KEYWORD_MAP = [
 ]
 
 
+# Mapeo explícito de las 28 supercategorías de TACO (las 60 categorías se agrupan así).
+TACO_SUPERCATEGORY_MAP = {
+    "Bottle": "botella_plastico",
+    "Plastic bag & wrapper": "bolsa_plastico",
+    "Bottle cap": "envase_rigido",
+    "Can": "envase_rigido",
+    "Carton": "envase_rigido",
+    "Cup": "envase_rigido",
+    "Glass jar": "envase_rigido",
+    "Lid": "envase_rigido",
+    "Plastic container": "envase_rigido",
+    "Squeezable tube": "envase_rigido",
+    "Blister pack": "envase_rigido",
+    "Other plastic": "fragmento_plastico",
+    "Styrofoam piece": "fragmento_plastico",
+    "Plastic utensils": "fragmento_plastico",
+    "Straw": "fragmento_plastico",
+    "Plastic glooves": "fragmento_plastico",
+    "Rope & strings": "red_cabo_pesca",
+}
+# Excepciones por nombre de categoría (prevalecen sobre la supercategoría).
+TACO_NAME_OVERRIDES = {
+    "Glass bottle": "envase_rigido",
+    "Paper straw": "otro_residuo",
+    "Plastified paper bag": "bolsa_plastico",
+}
+
+
+def map_taco_category(supercategory: str, name: str) -> str:
+    """Mapea una categoría de TACO a la taxonomía del proyecto.
+
+    Parameters
+    ----------
+    supercategory : str
+        Supercategoría de TACO (p. ej., ``"Bottle"``).
+    name : str
+        Nombre de la categoría (p. ej., ``"Glass bottle"``).
+
+    Returns
+    -------
+    str
+        Clase final; ``"otro_residuo"`` para papel, colillas, metal, etc.
+    """
+    return TACO_NAME_OVERRIDES.get(name, TACO_SUPERCATEGORY_MAP.get(supercategory, "otro_residuo"))
+
+
 def map_category(original: str) -> str:
     """Mapea una categoría original de un dataset público a la taxonomía final.
 

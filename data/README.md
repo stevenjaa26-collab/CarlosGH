@@ -6,7 +6,7 @@ Según la guía del curso, se mantienen separados el **conjunto de datos base** 
 
 | Fuente | Contenido | Licencia | Volumen | Estado |
 |---|---|---|---|---|
-| TACO (Trash Annotations in Context) | Residuos en playas, calles y entornos naturales con anotación COCO | CC BY 4.0 | por confirmar tras la descarga | pendiente |
+| TACO (Trash Annotations in Context) | Residuos en playas, calles y entornos naturales con anotación COCO | CC BY 4.0 | 1,500 imágenes · 4,784 objetos · 60 categorías · 15 lotes | conversor listo (`prepare_taco.py`) |
 | SeaClear Marine Debris | Residuos submarinos y de superficie con anotación por objeto | por verificar en la fuente | por confirmar tras la descarga | pendiente |
 | Fotos locales propias | Muelles y playas de influencia pesquera (Perú) tomadas por el grupo | propia | por capturar | pendiente |
 
@@ -17,13 +17,16 @@ data/raw/<fuente>/<escena_o_sesion>/imagen.jpg   # imágenes
 data/raw/<fuente>/<escena_o_sesion>/imagen.txt   # etiquetas YOLO
 ```
 
-**Preparación:**
+**Preparación** (o todo junto en `notebooks/cp2_datos_linea_base.ipynb`):
 
 ```bash
-python -m project.data        # (con PYTHONPATH=src) partición agrupada y data/processed/data.yaml
+git clone --depth 1 https://github.com/pedropro/TACO.git
+python TACO/download.py --dataset_path TACO/data/annotations.json
+PYTHONPATH=src python -m project.prepare_taco --taco-dir TACO/data   # → data/raw/taco/<batch>/
+PYTHONPATH=src python -m project.data                              # → data/processed/data.yaml y split_summary.json
 ```
 
-- **Partición sin fuga:** 80/10/10 agrupada por `fuente/escena` (`src/project/data.py`): fotos de una misma inmersión, playa o sesión nunca quedan repartidas entre entrenamiento y prueba.
+- **Partición sin fuga:** ~80/10/10 agrupada por `fuente/lote` (`src/project/data.py`). En TACO, con semilla 42: prueba = lotes 5 y 14 (212 imágenes), validación = lotes 2 y 3 (189), entrenamiento = el resto (1,099). Fotos de un mismo lote nunca quedan repartidas entre particiones.
 - **Clases:** taxonomía de 8 clases en `src/project/classes.py`, con mapeo desde las categorías de TACO y SeaClear.
 
 ### Fotografías de referencia (no se versionan)

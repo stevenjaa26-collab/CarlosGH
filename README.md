@@ -9,7 +9,7 @@
 | **Docente** | Dr. Marcondes Ricarte · Especialización en Ciencia de Datos · UPeU · 2026–2027 |
 | **Cliente** | Unidad de gestión ambiental de un desembarcadero pesquero (escenario de diseño ficticio, salvo que se consiga un usuario real) |
 | **Modalidad** | Multimodal: visión computacional (YOLOv8n ajustado) + LLM con RAG normativo y agente |
-| **Estado** | CP1 ◐ (artículo pendiente de validación) · CP2 ◐ · Artículo ☐ · CP3 ☐ · CP4 ◐ (esqueleto) · Final ☐ |
+| **Estado** | CP1 ◐ (artículo pendiente de validación) · CP2 ◐ (datos listos; métrica de línea base pendiente) · Artículo ☐ · CP3 ☐ · CP4 ◐ (esqueleto) · Final ☐ |
 
 ---
 
@@ -47,9 +47,26 @@ En zonas costeras vinculadas con actividades pesqueras se acumulan residuos sól
 
 Se mantienen separados los tres tipos de datos que exige la guía (detalle en [`data/README.md`](data/README.md)):
 
-1. **Conjunto de datos base (visión):** TACO (CC BY 4.0) + SeaClear Marine Debris (licencia por verificar), con fotos locales propias como prueba de dominio. *Volumen real: pendiente tras la descarga.*
-   - **Clases:** 8 clases (`botella_plastico`, `bolsa_plastico`, `envase_rigido`, `fragmento_plastico`, `red_cabo_pesca`, `neumatico`, `madera`, `otro_residuo`) con mapeo automático desde las categorías originales ([`src/project/classes.py`](src/project/classes.py)).
-   - **Partición sin fuga:** 80/10/10 agrupada por `fuente/escena` ([`src/project/data.py`](src/project/data.py)), con verificación automática de que ningún grupo cae en dos particiones.
+1. **Conjunto de datos base (visión): TACO** (CC BY 4.0), con **1,500 imágenes, 4,784 objetos y 60 categorías** en 15 lotes de captura (`batch_1`…`batch_15`). Está previsto sumar SeaClear Marine Debris (licencia por verificar) y fotos locales propias como prueba de dominio.
+   - **Limpieza y etiquetado:** [`src/project/prepare_taco.py`](src/project/prepare_taco.py) convierte las anotaciones COCO a YOLO, descarta las cajas de área cero y corrige la orientación EXIF para que píxeles y cajas coincidan.
+   - **Clases:** las 60 categorías de TACO se agrupan en 8 clases ([`src/project/classes.py`](src/project/classes.py)):
+
+     | Clase | Objetos en TACO | Clase | Objetos en TACO |
+     |---|---|---|---|
+     | `botella_plastico` | 335 | `red_cabo_pesca` | 29 |
+     | `bolsa_plastico` | 850 | `neumatico` | **0** |
+     | `envase_rigido` | 1,288 | `madera` | **0** |
+     | `fragmento_plastico` | 583 | `otro_residuo` | 1,699 |
+
+   - **Partición sin fuga, agrupada por lote** ([`src/project/data.py`](src/project/data.py)): cada lote completo va a una sola partición, con semilla 42 y verificación automática de que no hay fuga.
+
+     | Partición | Lotes | Imágenes | Objetos |
+     |---|---|---|---|
+     | Entrenamiento | 1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15 | 1,099 | 3,737 |
+     | Validación | 2, 3 | 189 | 564 |
+     | Prueba | 5, 14 | 212 | 483 |
+
+   - **Limitación detectada:** TACO no tiene neumáticos ni madera, y solo tiene 29 redes o cabos (4 en prueba), justo las clases más típicas de un muelle pesquero. Hacen falta SeaClear y fotos locales para cubrirlas; mientras tanto, esas clases no se evalúan.
    - **Fotos de referencia:** 36 imágenes de medios y web usadas solo como referencia visual; **no se versionan** porque no tenemos licencia para redistribuirlas.
 2. **Corpus del RAG:** 24 fragmentos del *Compendio técnico y normativo ambiental* del grupo (escenarios, fichas, D.L. N.° 1278, D.S. N.° 014-2017-MINAM, NTP 900.058:2019, normas de pesca y portuarias, reglas operativas): [`data/corpus/normativa_residuos.jsonl`](data/corpus/normativa_residuos.jsonl).
 3. **Base operativa:** registros de inspección que genera la app ([`data/sample/inspecciones_ejemplo.csv`](data/sample/inspecciones_ejemplo.csv), datos ficticios de ejemplo).
@@ -60,8 +77,13 @@ Se mantienen separados los tres tipos de datos que exige la guía (detalle en [`
 
 | Componente | Modelo | Métricas | Resultado |
 |---|---|---|---|
-| Detector | YOLOv8n preentrenado en COCO (zero-shot) | mAP@0.5 por clase en la prueba agrupada | *pendiente*. COCO no tiene redes, neumáticos ni fragmentos plásticos, lo que justifica el ajuste fino |
+| Detector | YOLOv8n preentrenado en COCO (zero-shot) | AP@0.5 por clase, mAP@0.5 y AP@0.5 sin distinguir clase, en la prueba agrupada (212 imágenes) | *pendiente: ejecutar el notebook* |
 | Recuperador RAG | BM25 sobre 24 fragmentos, k=5 | acierto@1 / acierto@5 / MRR (8 preguntas) | **0.750 / 0.875 / 0.812** (medido, E00) |
+
+- **Cómo se compara:** COCO no tiene la clase "residuo". Sus clases se traducen a las del proyecto (`bottle → botella_plastico`; `cup`, `bowl` y `wine glass → envase_rigido`; `handbag`, `backpack` y `suitcase → bolsa_plastico`) y el resto (personas, botes, aves) se descarta. La misma función, `evaluate_on_split` en [`src/project/evaluation.py`](src/project/evaluation.py), evaluará el modelo ajustado en el CP3, con las mismas imágenes y la misma métrica.
+- **Cómo reproducirlo:** [`notebooks/cp2_datos_linea_base.ipynb`](notebooks/cp2_datos_linea_base.ipynb) en Google Colab descarga TACO, convierte, particiona y evalúa.
+- **Observación cualitativa:** en una foto de prueba con decenas de botellas en la orilla, el modelo COCO no detectó ningún residuo (umbral 0.25). En una foto de limpieza en un muelle detectó 7 "personas" y 1 "bote". Esto justifica el ajuste fino.
+- **Preparación del ajuste (CP3):** ajuste fino completo de YOLOv8n (~3.2 M parámetros) con SGD, `lr0=0.01`, 50 épocas, `imgsz=640`, `batch=16` y semilla 42, en Colab T4 ([`src/project/finetune.py`](src/project/finetune.py)). La viabilidad del CP1 se mantiene: 1,099 imágenes de entrenamiento caben con holgura en una T4.
 
 ---
 
@@ -123,6 +145,8 @@ cp .env.example .env                                # completar las variables (n
 python -m pytest                                    # pruebas: datos, RAG, agente y seguridad
 python eval/rag_eval.py                             # evaluación del recuperador
 python eval/security_tests.py                       # batería de prompt injection
+git clone --depth 1 https://github.com/pedropro/TACO.git && python TACO/download.py --dataset_path TACO/data/annotations.json
+PYTHONPATH=src python -m project.prepare_taco --taco-dir TACO/data   # TACO → YOLO (8 clases)
 PYTHONPATH=src python -m project.data               # partición sin fuga → data/processed/data.yaml
 PYTHONPATH=src python -m project.finetune --data data/processed/data.yaml   # ajuste fino (GPU)
 python app/app.py                                   # demo web (YOLOv8 + RAG)

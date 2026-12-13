@@ -13,7 +13,7 @@ import argparse
 from . import config
 
 # Hiperparámetros iniciales previstos (confirmar en CP2, ver docs/experiments.md).
-DEFAULTS = {"epochs": 50, "imgsz": 640, "batch": 16, "lr0": 0.01, "patience": 15}
+DEFAULTS = {"epochs": 50, "imgsz": 640, "batch": 16, "optimizer": "SGD", "lr0": 0.01, "patience": 15}
 
 
 def train(data_yaml: str, base_weights: str = config.YOLO_BASE_WEIGHTS, project: str = "runs/residuos",
